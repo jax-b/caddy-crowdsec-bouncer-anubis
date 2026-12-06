@@ -26,7 +26,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           latest_tag() {
-            gh api --paginate "repos/$1/tags?per_page=100" --jq '.[].name' | sort -V | tail -n 1
+            repo=$1
+            url="https://api.github.com/repos/$repo/tags"
+            tag="$(curl $url | jq -r '.[0].name')"
+            if [ "$tag" == "null" ]; then
+              url="https://api.github.com/repos/$repo/commits";
+              tag="$(curl $url | jq -r '.[0].sha' | cut -c-7)";
+            fi
+            echo $tag
           }
 
           caddy_tag="$(latest_tag caddyserver/caddy)"
