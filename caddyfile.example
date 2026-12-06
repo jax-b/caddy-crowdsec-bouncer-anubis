@@ -1,0 +1,27 @@
+{
+  order crowdsec before anubis
+  order anubis before reverse_proxy
+  order crowdsec before reverse_proxy
+  crowdsec {
+    api_url http://crowdsec:8080
+    api_key your_api_key
+    appsec_url http://crowdsec:7422
+  }
+}
+
+test.website.int {
+  crowdsec
+
+  @anubis_bypass { 
+    path /api/*       
+  }
+
+  handle @anubis_bypass { 
+    reverse_proxy http://mainsite:8080
+  }
+ 
+  handle * {
+    anubis
+    reverse_proxy http://mainsite:8080
+  }
+}
